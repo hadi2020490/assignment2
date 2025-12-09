@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Short-circuit expressions — Answers</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--glass:rgba(255,255,255,0.03)}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background:linear-gradient(180deg,#071024 0%, #081226 100%);
+      color:#e6eef8;
+      padding:28px;
+    }
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;color:#001}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+    .controls{display:flex;gap:8px;margin:14px 0}
+    .search{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit}
+    button{background:var(--accent);border:none;color:#022;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .expr{font-family:monospace;font-size:13px;color:#cfeffd;white-space:pre-wrap}
+    .result{margin-top:8px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);font-weight:700}
+    .footer{margin-top:18px;color:var(--muted);font-size:13px}
+    .top-actions{display:flex;gap:8px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">JS</div>
+      <div>
+        <h1>Short-circuit expressions — Answers (a = 5 for each)</h1>
+        <p class="lead">Each expression is evaluated in isolation with <code>a</code> reset to <strong>5</strong> before evaluation. Javascript code is provided in <code>script.js</code>.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="search" class="search" placeholder="Search q number or text (e.g. exp10, start, foo)" />
+      <div class="top-actions">
+        <button id="copyAll">Copy JS code</button>
+        <button id="download">Download JS</button>
+      </div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+
+    <div class="footer">
+      Note: results reflect actual JavaScript evaluation (type coercion, NaN, null, undefined). If an expression causes runtime error it will be shown as error text.
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+
+    function render(list){
+      grid.innerHTML = '';
+      list.forEach(item=>{
+        const card = document.createElement('div');
+        card.className='card';
+        card.innerHTML = `
+          <div class="expr"><code>// ${item.comment}
+${item.code}</code></div>
+          <div class="result">Result: <span>${String(item.result)}</span></div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    render(window.results || []);
+
+    search.addEventListener('input', ()=>{
+      const q = search.value.toLowerCase().trim();
+      if(!q) return render(window.results);
+      const filtered = window.results.filter(r=>{
+        return r.comment.toLowerCase().includes(q) || r.code.toLowerCase().includes(q) || String(r.result).toLowerCase().includes(q);
+      });
+      render(filtered);
+    });
+
+    document.getElementById('copyAll').addEventListener('click', async ()=>{
+      const text = window.jsSource || '';
+      try{
+        await navigator.clipboard.writeText(text);
+        alert('JS code copied to clipboard');
+      }catch(e){ alert('Copy failed — maybe unsupported'); }
+    });
+
+    document.getElementById('download').addEventListener('click', ()=>{
+      const link = document.createElement('a');
+      link.href = 'script.js';
+      link.download = 'script.js';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+  </script>
+</body>
+</html>
